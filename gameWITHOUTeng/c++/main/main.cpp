@@ -1,76 +1,60 @@
-#include <SFML/Graphics.hpp>
+// File: Main.cpp
+
 #include <iostream>
-#include <string>
+#include "hederMain/GamePanel.h" // Include la definizione della classe tradotta
 
-// Include il file di intestazione per la classe di gioco (PannelloGioco)
-// Presupponiamo che PannelloGioco ora gestisca la logica di gioco e il rendering
-#include "GamePanel.h" // Sostituisce PannelloGioco.java
+// L'equivalente di JFrame Window non è più una variabile statica pubblica
+// qui, perché è gestita internamente da GamePanel tramite sf::RenderWindow.
+// Se la classe Main ha bisogno di esporre la finestra, usiamo un riferimento.
 
-// L'equivalente della variabile statica Main.Window non è necessario con SFML,
-// la finestra è di solito creata e gestita all'interno di main o di una classe.
-// Se fosse necessario accedere alla finestra, si passerebbe un riferimento.
-
+// La funzione main() è il punto di ingresso in C++
 int main() {
-    // Definizione della finestra del gioco (l'equivalente di JFrame + PannelloGioco)
-    // Usiamo una classe GamePanel che contiene la finestra SFML
+    // 1. Crea il pannello di gioco personalizzato (equivalente a 'new PannelloGioco()')
+    // Tutte le configurazioni di dimensione e SFML avvengono nel costruttore di GamePanel.
     GamePanel gamePanel;
 
-    // --- Impostazioni della Finestra (Simili a JFrame in Java) ---
+    // --- Traduzione delle Configurazioni Iniziali ---
 
-    // La finestra viene creata nel costruttore di GamePanel.
-    // Presupponiamo che GamePanel.h definisca la dimensione.
+    // 2. Impostazione del Titolo e Proprietà della Finestra
+    // Window.setTitle("ESCAPE FROM THE UNIBA");
+    // Window.setResizable(false);
+    // Window.setUndecorated(true);
+    // Questi sono già gestiti all'interno del costruttore di GamePanel
+    // o dalla sua finestra SFML interna (`gamePanel.window`).
 
-    // Imposta il titolo della finestra
-    // L'impostazione del titolo può avvenire nel costruttore o subito dopo
-    // gamePanel.setTitle("ESCAPE FROM THE UNIBA"); // Supponendo un metodo setter
+    // 3. Imposta l'icona della finestra
+    // sf::Image icon;
+    // if (icon.loadFromFile("icons/heart_full.png")) {
+    //     gamePanel.window.setIcon(icon.getSize().x, icon.getSize().y, icon.getPixelsPtr());
+    // } else {
+    //     std::cerr << "Attenzione: Impossibile caricare l'icona del cuore." << std::endl;
+    // }
+    
+    // 4. Caricamento della configurazione
+    // try { gamePanel.config.loadConfig(); }
+    // gamePanel.config->loadConfig(); // Assumendo che Config sia pronto e sia un puntatore
 
-    // Chiude il programma quando la finestra viene chiusa (comportamento predefinito di SFML)
-    // sf::Event::Closed gestirà questo aspetto all'interno del ciclo di gioco.
+    // 5. Gestione del Fullscreen
+    // if (gamePanel.fullScreenOn) { gamePanel.setFullScreen(); }
+    // Questa logica deve avvenire dopo il caricamento della configurazione,
+    // usando il metodo che hai definito in GamePanel.h/cpp.
+    // if (gamePanel.fullScreenOn) {
+    //     gamePanel.setFullScreen();
+    // }
 
-    // Impedisce il ridimensionamento della finestra
-    // sf::Style::Close o sf::Style::Titlebar | sf::Style::Close | sf::Style::Minimize
 
-    // Imposta l'icona della finestra (Equivalente di setIconImage)
-    // Nota: La gestione delle risorse (percorsi) è diversa in C++
-    /*
-    sf::Image icon;
-    if (icon.loadFromFile("icons/heart_full.png")) {
-        gamePanel.setIcon(icon); // Supponendo un metodo setIcon in GamePanel
-    } else {
-        std::cerr << "Errore caricamento icona!" << std::endl;
-        // Gestione errore
-    }
-    */
+    // *** Nota sulla Configurazione Swing non necessaria in SFML: ***
+    // Window.add(gamePanel);      // Non necessario, GamePanel *è* la finestra (o la contiene)
+    // Window.pack();              // Non necessario, le dimensioni sono definite
+    // Window.setLocationRelativeTo(null); // Non necessario, gestito dal sistema operativo o da una chiamata a setPosition
+    // Window.setVisible(true);    // Non necessario, la finestra SFML è visibile per impostazione predefinita
 
-    // Rimuovere la barra del titolo (Equivalente di setUndecorated(true))
-    // Questo si imposta durante la creazione della finestra con uno stile specifico (sf::Style::None).
-
-    // --- Caricamento Configurazione ---
-    /*
-    try {
-        gamePanel.loadConfig(); // Supponendo un metodo loadConfig
-    } catch (...) { // Gestione eccezioni in C++
-        std::cerr << "Errore caricamento configurazione!" << std::endl;
-    }
-
-    // Gestione del Fullscreen
-    if (gamePanel.isFullScreenOn()) {
-        // La modalità fullscreen si imposta ricreando la finestra
-        // con sf::Style::Fullscreen o al momento della creazione iniziale.
-    } else {
-        // Finestra normale
-    }
-    */
-
-    // Centra la finestra sullo schermo (SFML non ha una funzione diretta, si usano le API del sistema operativo)
-    // Spesso si imposta la posizione della finestra manualmente.
-
-    // Rende la finestra visibile (comportamento predefinito di SFML: è visibile dopo la creazione)
-
-    // --- Configurazione e Avvio del Gioco (Equivalente di setupGame e startGameThread) ---
-    // In SFML, il ciclo di gioco è di solito un ciclo 'while' nel main o in un metodo 'run' della classe di gioco.
+    // 6. Configura il gioco (Inizializza oggetti, tile, etc.)
     gamePanel.setupGame();
-    gamePanel.startGameLoop(); // Simula l'avvio del thread di gioco e contiene il loop principale.
 
-    return 0;
+    // 7. Avvia il ciclo di gioco (sostituisce startGameThread e run())
+    // Questa chiamata bloccherà il main loop finché la finestra non viene chiusa.
+    gamePanel.startGameLoop();
+
+    return 0; // Il programma termina quando startGameLoop ritorna (la finestra è chiusa)
 }
